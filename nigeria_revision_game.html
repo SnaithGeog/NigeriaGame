@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nigeria Case Study Challenge</title>
+  <style>
+    :root {
+      --bg1: #0b1020;
+      --bg2: #131b35;
+      --card: rgba(255,255,255,0.08);
+      --card-strong: rgba(255,255,255,0.14);
+      --text: #f5f7fb;
+      --muted: #b8c2d9;
+      --accent: #4fd1c5;
+      --accent-2: #f6c453;
+      --good: #5dd39e;
+      --bad: #ff7b72;
+      --shadow: 0 16px 40px rgba(0,0,0,0.28);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(79,209,197,0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(246,196,83,0.16), transparent 28%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(79,209,197,0.18), rgba(255,255,255,0.06));
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 30px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(246,196,83,0.35), transparent 65%);
+      pointer-events: none;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 10px; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.1rem; }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.04rem;
+      max-width: 800px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--card-strong);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 86px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .mode-btn, .btn, .option-btn, .pill {
+      border: 0;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+      font-weight: 700;
+    }
+
+    .mode-btn:hover, .btn:hover, .option-btn:hover, .pill:hover { transform: translateY(-2px); }
+
+    .mode-btn {
+      text-align: left;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      min-height: 120px;
+    }
+
+    .mode-btn.active {
+      outline: 2px solid var(--accent);
+      background: linear-gradient(135deg, rgba(79,209,197,0.22), rgba(255,255,255,0.08));
+    }
+
+    .mode-btn small {
+      display: block;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      padding: 12px 18px;
+      background: var(--accent);
+      color: #0b1020;
+    }
+
+    .btn.secondary {
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .pill {
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.9rem;
+    }
+
+    .pill.active {
+      background: rgba(246,196,83,0.2);
+      outline: 2px solid var(--accent-2);
+    }
+
+    .question-box {
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .question-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .question-text {
+      font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+      line-height: 1.35;
+      margin: 14px 0 18px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .option-btn {
+      padding: 16px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      text-align: left;
+      min-height: 78px;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .option-btn.correct { background: rgba(93,211,158,0.18); outline: 2px solid var(--good); }
+    .option-btn.wrong { background: rgba(255,123,114,0.18); outline: 2px solid var(--bad); }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.08);
+      line-height: 1.5;
+      color: var(--text);
+      border-left: 5px solid var(--accent);
+      min-height: 76px;
+    }
+
+    .feedback.good { border-left-color: var(--good); }
+    .feedback.bad { border-left-color: var(--bad); }
+
+    .bar-wrap {
+      margin: 14px 0 6px;
+    }
+
+    .bar {
+      width: 100%;
+      height: 14px;
+      background: rgba(255,255,255,0.09);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    .leaderboard ol {
+      padding-left: 22px;
+      margin: 10px 0 0;
+    }
+
+    .leaderboard li {
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+
+    .mini {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .end-screen {
+      text-align: center;
+      padding: 28px 10px 10px;
+    }
+
+    .big-score {
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      color: var(--accent-2);
+      margin: 8px 0;
+      font-weight: 800;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .answer-input::placeholder { color: #d4d9e6; opacity: 0.65; }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 700px) {
+      .app { padding: 14px; }
+      .mode-grid, .options { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .hero, .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>Nigeria Case Study Challenge</h1>
+      <p class="subtitle">
+        A fast, competitive GCSE Geography revision game built around the Nigeria development case study.
+        Pick a mode, chase combo multipliers, beat your best score, and force the facts into your brain.
+      </p>
+    </section>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Score</div>
+        <div class="stat-value" id="score">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Streak</div>
+        <div class="stat-value" id="streak">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Time Left</div>
+        <div class="stat-value" id="timeLeft">60</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Accuracy</div>
+        <div class="stat-value" id="accuracy">0%</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Choose your game mode</h2>
+        <div class="mode-grid" id="modeGrid"></div>
+
+        <h3 style="margin-top:18px;">Difficulty</h3>
+        <div class="controls" id="difficultyControls"></div>
+
+        <div class="controls" style="margin-top:20px;">
+          <button class="btn" id="startBtn">Start game</button>
+          <button class="btn secondary" id="resetStatsBtn">Reset scores</button>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="mini">Round progress</div>
+          <div class="bar"><div class="bar-fill" id="progressBar"></div></div>
+        </div>
+
+        <div class="footer-note">
+          Tip: Quick Fire is best for recall. Boss Battle is best for deeper evaluation.
+          Sprint for speed, or slow down and read the feedback to revise as you play.
+        </div>
+      </section>
+
+      <section class="panel question-box" id="questionPanel">
+        <div>
+          <div class="question-meta">
+            <span class="tag" id="modeTag">Mode: Not started</span>
+            <span class="tag" id="themeTag">Theme: Nigeria</span>
+            <span class="tag" id="questionCountTag">Question 0 / 0</span>
+          </div>
+
+          <div class="question-text" id="questionText">Press <strong>Start game</strong> to launch the challenge.</div>
+          <div id="answerArea"></div>
+          <div class="feedback" id="feedbackBox">Game feedback will appear here.</div>
+        </div>
+
+        <div class="controls" id="actionButtons"></div>
+      </section>
+    </div>
+
+    <section class="panel leaderboard" style="margin-top:18px;">
+      <h2>Leaderboard</h2>
+      <p class="mini">Stored on this device so students can try to beat each other in class.</p>
+      <ol id="leaderboardList"></ol>
+    </section>
+  </div>
+
+  <script>
+    const modes = {
+      quickfire: {
+        name: "Quick Fire",
+        description: "Fast multiple-choice recall. High tempo. High points.",
+        time: 75,
+        questionCount: 14,
+        types: ["mcq", "truefalse"]
+      },
+      cluehunt: {
+        name: "Clue Hunt",
+        description: "Read a clue, then type the missing fact, place or keyword.",
+        time: 95,
+        questionCount: 12,
+        types: ["typed", "mcq"]
+      },
+      bossbattle: {
+        name: "Boss Battle",
+        description: "Harder questions on impacts, TNCs, trade, aid and evaluation.",
+        time: 120,
+        questionCount: 12,
+        types: ["mcq", "typed", "boss"]
+      },
+      mixup: {
+        name: "Mega Mix",
+        description: "The lot. Mixed question styles for full revision coverage.",
+        time: 110,
+        questionCount: 16,
+        types: ["mcq", "truefalse", "typed", "boss"]
+      }
+    };
+
+    const difficultyLevels = {
+      standard: { name: "Standard", points: 1, timeBonus: 0 },
+      spicy: { name: "Spicy", points: 1.3, timeBonus: -10 },
+      savage: { name: "Savage", points: 1.6, timeBonus: -20 }
+    };
+
+    const questionBank = [
+      {
+        type: "mcq",
+        theme: "Location",
+        question: "Which statement best describes Nigeria's location?",
+        options: [
+          "West Africa with an Atlantic coastline",
+          "East Africa with a Red Sea coastline",
+          "Southern Africa with an Indian Ocean coastline",
+          "North Africa with a Mediterranean coastline"
+        ],
+        answer: 0,
+        explanation: "Nigeria is in West Africa and its Atlantic coastline gives it access to global trade routes."
+      },
+      {
+        type: "mcq",
+        theme: "Global importance",
+        question: "Nigeria became the world's ______ largest economy in 2014.",
+        options: ["10th", "21st", "35th", "48th"],
+        answer: 1,
+        explanation: "The case study states Nigeria became the world's 21st largest economy in 2014."
+      },
+      {
+        type: "mcq",
+        theme: "Oil",
+        question: "Nigeria is the world's ______ largest oil producer in the case study material.",
+        options: ["5th", "8th", "12th", "20th"],
+        answer: 2,
+        explanation: "The booklet identifies Nigeria as the 12th largest oil producer globally."
+      },
+      {
+        type: "mcq",
+        theme: "Population",
+        question: "What is Nigeria's approximate median age in the booklet?",
+        options: ["18", "27", "35", "42"],
+        answer: 0,
+        explanation: "Nigeria has a very youthful population with a median age of 18."
+      },
+      {
+        type: "mcq",
+        theme: "Industrial structure",
+        question: "Which sector now contributes roughly half of Nigeria's GDP?",
+        options: ["Primary", "Secondary", "Tertiary", "Informal only"],
+        answer: 2,
+        explanation: "The service or tertiary sector contributes roughly half of GDP."
+      },
+      {
+        type: "mcq",
+        theme: "Industrial change",
+        question: "Which sector still employs about one-third of the workforce but has declined from about 70% in 1999?",
+        options: ["Agriculture", "Mining only", "Retail only", "Banking"],
+        answer: 0,
+        explanation: "Agriculture has fallen sharply in employment share as the economy has diversified."
+      },
+      {
+        type: "mcq",
+        theme: "Core and periphery",
+        question: "Which of these is listed as a Nigerian core area?",
+        options: ["Borno", "Lagos", "Lake Chad Basin", "Rural north-east"],
+        answer: 1,
+        explanation: "Lagos, Abuja and Port Harcourt are identified as core areas."
+      },
+      {
+        type: "mcq",
+        theme: "Regional inequality",
+        question: "Which area is more likely to show periphery characteristics?",
+        options: ["Abuja", "Port Harcourt", "Lagos", "Rural north and north-east"],
+        answer: 3,
+        explanation: "The north and north-east have poorer roads, lower school attendance and weaker healthcare access."
+      },
+      {
+        type: "mcq",
+        theme: "Aid and connectivity",
+        question: "Which transport project is used as an example of improving connectivity?",
+        options: ["Lagos-Ibadan railway", "HS2", "Channel Tunnel", "Trans-Siberian railway"],
+        answer: 0,
+        explanation: "The Lagos-Ibadan railway is given as a named example."
+      },
+      {
+        type: "mcq",
+        theme: "Ports and trade",
+        question: "Which named port is given as a major trade project?",
+        options: ["Lekki Deep Sea Port", "Port of Mombasa", "Port of Durban", "Port of Alexandria"],
+        answer: 0,
+        explanation: "Lekki Deep Sea Port is specifically named in the case study."
+      },
+      {
+        type: "mcq",
+        theme: "TNCs",
+        question: "Which TNC is used in the case study as the main oil example?",
+        options: ["BP", "Chevron", "Shell", "Exxon only"],
+        answer: 2,
+        explanation: "Shell in Nigeria is the named TNC example."
+      },
+      {
+        type: "mcq",
+        theme: "TNC impacts",
+        question: "A major negative effect of Shell's activity in the Niger Delta has been:",
+        options: ["Too much reforestation", "Oil spills and gas flaring", "A shortage of mobile phones", "A fall in film production"],
+        answer: 1,
+        explanation: "Oil spills and gas flaring have polluted soils and waterways and damaged farming and fishing."
+      },
+      {
+        type: "mcq",
+        theme: "Connectivity",
+        question: "Which group of TNCs is linked to improved connectivity in the booklet?",
+        options: ["MTN, Airtel and Starlink", "Tesco, Asda and Aldi", "Toyota, Nissan and Ford", "HSBC, NatWest and Lloyds"],
+        answer: 0,
+        explanation: "Telecoms companies such as MTN, Airtel and Starlink are named."
+      },
+      {
+        type: "mcq",
+        theme: "Aid",
+        question: "What is the main limitation of international aid in Nigeria according to the booklet?",
+        options: ["Too many glaciers", "Corruption and diverted funds", "Too little rainfall in Lagos", "Too much rail transport"],
+        answer: 1,
+        explanation: "Corruption is highlighted as reducing the impact of aid."
+      },
+      {
+        type: "mcq",
+        theme: "Environment",
+        question: "Which environmental problem is linked to acid rain and respiratory issues?",
+        options: ["Overfishing", "Gas flaring", "Tropical cyclones", "Mass tourism"],
+        answer: 1,
+        explanation: "Gas flaring releases pollutants and greenhouse gases, causing acid rain and respiratory problems."
+      },
+      {
+        type: "mcq",
+        theme: "Deforestation",
+        question: "Roughly what percentage of Nigeria's forests have been cleared?",
+        options: ["10–20%", "30–40%", "50–60%", "70–80%"],
+        answer: 3,
+        explanation: "The booklet gives the range 70–80%."
+      },
+      {
+        type: "mcq",
+        theme: "Pollution",
+        question: "In which city does the booklet highlight untreated sewage and industrial waste entering rivers?",
+        options: ["Kano", "Lagos", "Abuja", "Kaduna"],
+        answer: 1,
+        explanation: "Lagos is named as a city affected by major water pollution issues."
+      },
+      {
+        type: "mcq",
+        theme: "Human development",
+        question: "Nigeria's HDI improved from 0.465 to:",
+        options: ["0.560", "0.610", "0.720", "0.890"],
+        answer: 0,
+        explanation: "The booklet states that HDI improved to 0.560."
+      },
+      {
+        type: "mcq",
+        theme: "Quality of life",
+        question: "Only about what percentage of Nigerians have improved sanitation in the booklet?",
+        options: ["28%", "49%", "63%", "81%"],
+        answer: 0,
+        explanation: "Improved sanitation is low at around 28%."
+      },
+      {
+        type: "mcq",
+        theme: "Technology",
+        question: "The digital economy contributes about what share of GDP?",
+        options: ["5%", "15%", "25%", "40%"],
+        answer: 1,
+        explanation: "The booklet states that the digital economy now contributes about 15% of GDP."
+      },
+      {
+        type: "mcq",
+        theme: "Top-down projects",
+        question: "Which is a named top-down project in the case study?",
+        options: ["LifeBank", "Farmcrowdy", "Dangote Oil Refinery", "A village well scheme"],
+        answer: 2,
+        explanation: "The Dangote Oil Refinery near Lagos is the named large-scale example."
+      },
+      {
+        type: "mcq",
+        theme: "Bottom-up projects",
+        question: "Which named project uses digital agriculture to support farmers?",
+        options: ["LifeBank", "Farmcrowdy", "OPEC", "ECOWAS"],
+        answer: 1,
+        explanation: "Farmcrowdy is the grassroots digital agriculture platform example."
+      },
+      {
+        type: "mcq",
+        theme: "Bottom-up projects",
+        question: "What is LifeBank mainly used for?",
+        options: ["Mining gold", "Delivering blood and medical supplies quickly", "Building oil pipelines", "Training peacekeepers"],
+        answer: 1,
+        explanation: "LifeBank delivers blood using drones and motorbikes to cut emergency and maternal deaths."
+      },
+      {
+        type: "mcq",
+        theme: "Government schemes",
+        question: "Which programme area is linked to free primary schooling and student protection in conflict zones?",
+        options: ["Education programmes", "Oil export policy", "Fishing co-operatives", "Tourism policy"],
+        answer: 0,
+        explanation: "Government social programmes in education provide free primary schooling and support safety."
+      },
+      {
+        type: "mcq",
+        theme: "Government response",
+        question: "Hydrocarbon Pollution Remediation is designed to:",
+        options: ["Increase gas flaring", "Clean polluted areas in the Niger Delta", "Close all ports", "Ban mobile banking"],
+        answer: 1,
+        explanation: "It aims to clean up oil-polluted areas in the Niger Delta."
+      },
+      {
+        type: "mcq",
+        theme: "Geopolitics",
+        question: "Which organisation is Nigeria a member of?",
+        options: ["ECOWAS", "EU only", "ASEAN", "Mercosur"],
+        answer: 0,
+        explanation: "Nigeria is a member of ECOWAS, AU and the UN."
+      },
+      {
+        type: "mcq",
+        theme: "Security",
+        question: "Which group is named as a barrier to development in the north-east?",
+        options: ["NATO", "Boko Haram", "OPEC", "Greenpeace"],
+        answer: 1,
+        explanation: "Boko Haram is identified as hindering development and security."
+      },
+      {
+        type: "truefalse",
+        theme: "Urbanisation",
+        question: "True or false: More than half of Nigeria's population is now urban.",
+        answer: true,
+        explanation: "The booklet gives urbanisation at about 53%, so this is true."
+      },
+      {
+        type: "truefalse",
+        theme: "Trade",
+        question: "True or false: Nigeria's economy is completely independent of oil exports.",
+        answer: false,
+        explanation: "Oil still dominates export earnings and remains a major source of government revenue."
+      },
+      {
+        type: "truefalse",
+        theme: "Development",
+        question: "True or false: Uneven development in Nigeria is mainly between coast and inland areas, with the south often more developed than the north.",
+        answer: true,
+        explanation: "Core areas are concentrated in the south and coastal region, while the north and north-east are more peripheral."
+      },
+      {
+        type: "truefalse",
+        theme: "Aid",
+        question: "True or false: International aid is always effective in Nigeria because there is no corruption.",
+        answer: false,
+        explanation: "The case study says corruption can divert funds and reduce the effectiveness of aid."
+      },
+      {
+        type: "typed",
+        theme: "Location",
+        question: "Nigeria is located in ______ Africa.",
+        answers: ["west"],
+        explanation: "Nigeria is in West Africa."
+      },
+      {
+        type: "typed",
+        theme: "Population",
+        question: "Nigeria is the most ______ country in Africa.",
+        answers: ["populous"],
+        explanation: "Nigeria is the most populous country in Africa."
+      },
+      {
+        type: "typed",
+        theme: "Connectivity",
+        question: "The named railway project improving connectivity is the Lagos-______ railway.",
+        answers: ["ibadan"],
+        explanation: "The Lagos-Ibadan railway is named in the booklet."
+      },
+      {
+        type: "typed",
+        theme: "Trade",
+        question: "The named deep sea port is Lekki Deep Sea ______.",
+        answers: ["port"],
+        explanation: "Lekki Deep Sea Port is the named example."
+      },
+      {
+        type: "typed",
+        theme: "TNCs",
+        question: "The oil TNC used in the case study is ______.",
+        answers: ["shell"],
+        explanation: "Shell is the named oil TNC example."
+      },
+      {
+        type: "typed",
+        theme: "Projects",
+        question: "The grassroots digital agriculture platform is Farm______.",
+        answers: ["crowdy"],
+        explanation: "Farmcrowdy is the named bottom-up project."
+      },
+      {
+        type: "typed",
+        theme: "Health",
+        question: "LifeBank helps deliver ______ quickly in medical emergencies.",
+        answers: ["blood"],
+        explanation: "LifeBank is used to deliver blood rapidly."
+      },
+      {
+        type: "typed",
+        theme: "Environment",
+        question: "Oil spills in the Niger Delta damage farming and ______ livelihoods.",
+        answers: ["fishing", "fishery", "fisheries"],
+        explanation: "Fishing livelihoods are heavily damaged by oil pollution."
+      },
+      {
+        type: "typed",
+        theme: "Security",
+        question: "The insurgent group named in the case study is Boko ______.",
+        answers: ["haram"],
+        explanation: "Boko Haram is the named insurgent group."
+      },
+      {
+        type: "typed",
+        theme: "Development",
+        question: "Nigeria has moved into the 'Medium Human ______' category.",
+        answers: ["development"],
+        explanation: "The booklet says Nigeria moved into the Medium Human Development category."
+      },
+      {
+        type: "boss",
+        theme: "Evaluation",
+        question: "Which answer best evaluates top-down development in Nigeria?",
+        options: [
+          "It is always perfect and has no downsides.",
+          "It can improve infrastructure and energy supply, but may also displace people and create local environmental costs.",
+          "It only matters in farming villages.",
+          "It has no effect on quality of life."
+        ],
+        answer: 1,
+        explanation: "Top-down schemes such as the Dangote Refinery and Lagos Light Rail bring benefits, but the booklet also highlights displacement, rising costs and emissions."
+      },
+      {
+        type: "boss",
+        theme: "Evaluation",
+        question: "Which is the strongest explanation of why Nigeria's development is uneven?",
+        options: [
+          "All parts of Nigeria have equal access to jobs and services.",
+          "Core areas such as Lagos attract investment and infrastructure, while the north and north-east face poorer access, insecurity and weaker services.",
+          "Nigeria has no major cities.",
+          "The whole country depends only on tourism."
+        ],
+        answer: 1,
+        explanation: "This links core and periphery properly and explains why development varies spatially."
+      },
+      {
+        type: "boss",
+        theme: "Evaluation",
+        question: "Which judgement about TNCs in Nigeria is best supported by the case study?",
+        options: [
+          "TNCs are purely harmful and bring no benefits at all.",
+          "TNCs bring jobs, tax revenue and technology, but profits can leave the country and environmental damage can be severe.",
+          "TNCs only work in education.",
+          "TNCs have ended all poverty in Nigeria."
+        ],
+        answer: 1,
+        explanation: "The case study gives a balanced view: investment and jobs on one hand, pollution and repatriation on the other."
+      },
+      {
+        type: "boss",
+        theme: "Evaluation",
+        question: "Why can rapid development create a paradox in Nigeria?",
+        options: [
+          "Because better education, growth and connectivity can happen at the same time as slums, poor sanitation and pressure on infrastructure.",
+          "Because rainfall stops completely.",
+          "Because every person becomes rich immediately.",
+          "Because development removes the need for government."
+        ],
+        answer: 0,
+        explanation: "The booklet stresses that social progress exists alongside continued poverty, slums and weak sanitation."
+      }
+    ];
+
+    const modeGrid = document.getElementById('modeGrid');
+    const difficultyControls = document.getElementById('difficultyControls');
+    const questionText = document.getElementById('questionText');
+    const answerArea = document.getElementById('answerArea');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const actionButtons = document.getElementById('actionButtons');
+    const scoreEl = document.getElementById('score');
+    const streakEl = document.getElementById('streak');
+    const timeLeftEl = document.getElementById('timeLeft');
+    const accuracyEl = document.getElementById('accuracy');
+    const modeTag = document.getElementById('modeTag');
+    const themeTag = document.getElementById('themeTag');
+    const questionCountTag = document.getElementById('questionCountTag');
+    const progressBar = document.getElementById('progressBar');
+    const leaderboardList = document.getElementById('leaderboardList');
+
+    const state = {
+      selectedMode: 'mixup',
+      selectedDifficulty: 'standard',
+      score: 0,
+      streak: 0,
+      correct: 0,
+      answered: 0,
+      currentIndex: 0,
+      roundQuestions: [],
+      currentQuestion: null,
+      timer: null,
+      timeLeft: 0,
+      gameActive: false,
+      awaitingNext: false
+    };
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function normalise(text) {
+      return text.toLowerCase().trim().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
+    }
+
+    function renderModes() {
+      modeGrid.innerHTML = '';
+      Object.entries(modes).forEach(([key, mode]) => {
+        const btn = document.createElement('button');
+        btn.className = 'mode-btn' + (state.selectedMode === key ? ' active' : '');
+        btn.innerHTML = `<strong>${mode.name}</strong><small>${mode.description}</small>`;
+        btn.onclick = () => {
+          state.selectedMode = key;
+          renderModes();
+        };
+        modeGrid.appendChild(btn);
+      });
+    }
+
+    function renderDifficulty() {
+      difficultyControls.innerHTML = '';
+      Object.entries(difficultyLevels).forEach(([key, diff]) => {
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (state.selectedDifficulty === key ? ' active' : '');
+        btn.textContent = diff.name;
+        btn.onclick = () => {
+          state.selectedDifficulty = key;
+          renderDifficulty();
+        };
+        difficultyControls.appendChild(btn);
+      });
+    }
+
+    function updateStats() {
+      scoreEl.textContent = state.score;
+      streakEl.textContent = state.streak;
+      timeLeftEl.textContent = state.timeLeft;
+      const acc = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
+      accuracyEl.textContent = acc + '%';
+      questionCountTag.textContent = `Question ${Math.min(state.currentIndex + 1, state.roundQuestions.length)} / ${state.roundQuestions.length}`;
+      progressBar.style.width = state.roundQuestions.length ? `${(state.currentIndex / state.roundQuestions.length) * 100}%` : '0%';
+    }
+
+    function pickQuestions() {
+      const mode = modes[state.selectedMode];
+      const allowed = questionBank.filter(q => mode.types.includes(q.type));
+      return shuffle(allowed).slice(0, mode.questionCount);
+    }
+
+    function startGame() {
+      clearInterval(state.timer);
+      const mode = modes[state.selectedMode];
+      const diff = difficultyLevels[state.selectedDifficulty];
+      state.score = 0;
+      state.streak = 0;
+      state.correct = 0;
+      state.answered = 0;
+      state.currentIndex = 0;
+      state.roundQuestions = pickQuestions();
+      state.currentQuestion = null;
+      state.timeLeft = Math.max(30, mode.time + diff.timeBonus);
+      state.gameActive = true;
+      state.awaitingNext = false;
+      modeTag.textContent = `Mode: ${mode.name}`;
+      feedbackBox.textContent = 'Game on. Smash the questions.';
+      feedbackBox.className = 'feedback';
+      state.timer = setInterval(() => {
+        state.timeLeft--;
+        updateStats();
+        if (state.timeLeft <= 0) endGame();
+      }, 1000);
+      nextQuestion();
+      updateStats();
+    }
+
+    function nextQuestion() {
+      state.awaitingNext = false;
+      if (state.currentIndex >= state.roundQuestions.length) {
+        endGame();
+        return;
+      }
+      state.currentQuestion = state.roundQuestions[state.currentIndex];
+      renderQuestion();
+      updateStats();
+    }
+
+    function renderQuestion() {
+      const q = state.currentQuestion;
+      themeTag.textContent = `Theme: ${q.theme}`;
+      questionText.textContent = q.question;
+      answerArea.innerHTML = '';
+      actionButtons.innerHTML = '';
+
+      if (q.type === 'mcq' || q.type === 'boss') {
+        const wrap = document.createElement('div');
+        wrap.className = 'options';
+        q.options.forEach((option, index) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = option;
+          btn.onclick = () => handleChoice(index, btn, wrap);
+          wrap.appendChild(btn);
+        });
+        answerArea.appendChild(wrap);
+      } else if (q.type === 'truefalse') {
+        const wrap = document.createElement('div');
+        wrap.className = 'options';
+        ['True', 'False'].forEach((label, index) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = label;
+          btn.onclick = () => handleTrueFalse(index === 0, btn, wrap);
+          wrap.appendChild(btn);
+        });
+        answerArea.appendChild(wrap);
+      } else if (q.type === 'typed') {
+        const input = document.createElement('input');
+        input.className = 'answer-input';
+        input.placeholder = 'Type your answer here';
+        input.id = 'typedAnswer';
+        const submit = document.createElement('button');
+        submit.className = 'btn';
+        submit.textContent = 'Submit answer';
+        submit.onclick = () => handleTyped();
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') handleTyped();
+        });
+        answerArea.appendChild(input);
+        answerArea.appendChild(submit);
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function lockOptions(wrap) {
+      [...wrap.querySelectorAll('button')].forEach(btn => btn.disabled = true);
+    }
+
+    function scoreForQuestion(isCorrect) {
+      const diff = difficultyLevels[state.selectedDifficulty];
+      if (!isCorrect) return 0;
+      const speedBonus = Math.max(0, Math.min(20, state.timeLeft));
+      const streakBonus = state.streak * 8;
+      return Math.round((100 + speedBonus + streakBonus) * diff.points);
+    }
+
+    function showNextButton() {
+      actionButtons.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.className = 'btn secondary';
+      btn.textContent = state.currentIndex >= state.roundQuestions.length - 1 ? 'Finish round' : 'Next question';
+      btn.onclick = () => {
+        state.currentIndex++;
+        nextQuestion();
+      };
+      actionButtons.appendChild(btn);
+    }
+
+    function handleChoice(selectedIndex, selectedButton, wrap) {
+      if (state.awaitingNext) return;
+      state.awaitingNext = true;
+      const q = state.currentQuestion;
+      state.answered++;
+      lockOptions(wrap);
+      [...wrap.children].forEach((btn, idx) => {
+        if (idx === q.answer) btn.classList.add('correct');
+      });
+      const isCorrect = selectedIndex === q.answer;
+      if (!isCorrect) selectedButton.classList.add('wrong');
+      finalizeAnswer(isCorrect, q.explanation);
+    }
+
+    function handleTrueFalse(choice, selectedButton, wrap) {
+      if (state.awaitingNext) return;
+      state.awaitingNext = true;
+      const q = state.currentQuestion;
+      state.answered++;
+      lockOptions(wrap);
+      [...wrap.children].forEach((btn, idx) => {
+        const value = idx === 0;
+        if (value === q.answer) btn.classList.add('correct');
+      });
+      const isCorrect = choice === q.answer;
+      if (!isCorrect) selectedButton.classList.add('wrong');
+      finalizeAnswer(isCorrect, q.explanation);
+    }
+
+    function handleTyped() {
+      if (state.awaitingNext) return;
+      state.awaitingNext = true;
+      const q = state.currentQuestion;
+      const input = document.getElementById('typedAnswer');
+      const value = normalise(input.value || '');
+      state.answered++;
+      const isCorrect = q.answers.some(ans => normalise(ans) === value);
+      input.disabled = true;
+      finalizeAnswer(isCorrect, q.explanation + (isCorrect ? '' : ` Correct answer: ${q.answers[0]}.`));
+    }
+
+    function finalizeAnswer(isCorrect, explanation) {
+      if (isCorrect) {
+        state.correct++;
+        state.streak++;
+        const gained = scoreForQuestion(true);
+        state.score += gained;
+        feedbackBox.innerHTML = `<strong>Correct.</strong> +${gained} points. ${explanation}`;
+        feedbackBox.className = 'feedback good';
+      } else {
+        state.streak = 0;
+        feedbackBox.innerHTML = `<strong>Not quite.</strong> ${explanation}`;
+        feedbackBox.className = 'feedback bad';
+      }
+      updateStats();
+      showNextButton();
+    }
+
+    function getLeaderboard() {
+      return JSON.parse(localStorage.getItem('nigeriaGeoLeaderboard') || '[]');
+    }
+
+    function saveLeaderboard(name, score, accuracy, mode) {
+      const board = getLeaderboard();
+      board.push({ name, score, accuracy, mode });
+      board.sort((a, b) => b.score - a.score);
+      localStorage.setItem('nigeriaGeoLeaderboard', JSON.stringify(board.slice(0, 8)));
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const board = getLeaderboard();
+      leaderboardList.innerHTML = '';
+      if (!board.length) {
+        leaderboardList.innerHTML = '<li>No scores yet. Be the first.</li>';
+        return;
+      }
+      board.forEach(entry => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${entry.name}</strong> - ${entry.score} pts <span class="mini">(${entry.mode}, ${entry.accuracy}% accuracy)</span>`;
+        leaderboardList.appendChild(li);
+      });
+    }
+
+    function endGame() {
+      if (!state.gameActive) return;
+      clearInterval(state.timer);
+      state.gameActive = false;
+      progressBar.style.width = '100%';
+      const accuracy = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
+      let title = 'Solid effort';
+      if (state.score >= 1800) title = 'Geography monster';
+      else if (state.score >= 1200) title = 'Revision machine';
+      else if (state.score >= 700) title = 'Good run';
+
+      questionText.innerHTML = `Round complete: ${title}`;
+      answerArea.innerHTML = `
+        <div class="end-screen">
+          <div class="big-score">${state.score}</div>
+          <p>You got <strong>${state.correct}</strong> out of <strong>${state.answered}</strong> right with <strong>${accuracy}% accuracy</strong>.</p>
+          <p class="mini">Top tip: replay a different mode to hit the same content from another angle.</p>
+        </div>
+      `;
+      feedbackBox.className = 'feedback';
+      feedbackBox.innerHTML = 'Save your score to the class leaderboard.';
+      actionButtons.innerHTML = '';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'btn';
+      saveBtn.textContent = 'Save score';
+      saveBtn.onclick = () => {
+        const rawName = prompt('Enter your name or initials for the leaderboard:', 'Player');
+        const name = (rawName || 'Player').trim().slice(0, 16) || 'Player';
+        saveLeaderboard(name, state.score, accuracy, modes[state.selectedMode].name);
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saved';
+      };
+
+      const playAgainBtn = document.createElement('button');
+      playAgainBtn.className = 'btn secondary';
+      playAgainBtn.textContent = 'Play again';
+      playAgainBtn.onclick = startGame;
+
+      actionButtons.appendChild(saveBtn);
+      actionButtons.appendChild(playAgainBtn);
+      updateStats();
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('resetStatsBtn').addEventListener('click', () => {
+      localStorage.removeItem('nigeriaGeoLeaderboard');
+      renderLeaderboard();
+    });
+
+    renderModes();
+    renderDifficulty();
+    renderLeaderboard();
+    updateStats();
+  </script>
+</body>
+</html>
